@@ -1,0 +1,1091 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Custom text selection color - neon green */
+  ::selection {
+    background-color: #54FFA4;
+    color: #0F1B21;
+  }
+  
+  ::-moz-selection {
+    background-color: #54FFA4;
+    color: #0F1B21;
+  }
+  
+  /* Custom focus styles - neon green outline */
+  *:focus {
+    outline: 2px solid #54FFA4;
+    outline-offset: 2px;
+  }
+  
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+  
+  *:focus-visible {
+    outline: 2px solid #54FFA4;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(84, 255, 164, 0.1);
+  }
+  
+  /* Button focus states */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #54FFA4;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(84, 255, 164, 0.1);
+  }
+  
+  /* iOS Safe Area Support */
+  :root {
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
+    --safe-area-inset-left: env(safe-area-inset-left);
+    --safe-area-inset-right: env(safe-area-inset-right);
+    
+    /* Dark background color that matches the site */
+    --bg-color: #020617;
+    color-scheme: dark;
+  }
+  
+  /* Force dark background on html and body to cover safe areas */
+  html {
+    background-color: var(--bg-color) !important;
+    background-image: linear-gradient(135deg, #020617 0%, #0f172a 50%, #020617 100%) !important;
+    /* Prevent iOS text size adjustment */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* `clip` (not `hidden`) — `hidden` implicitly promotes overflow-y to `auto`, breaking scroll. */
+    overflow-x: clip;
+    /* Enable GPU acceleration for smoother scrolling */
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    background-color: var(--bg-color) !important;
+    background-image: linear-gradient(135deg, #020617 0%, #0f172a 50%, #020617 100%) !important;
+    /* Prevent iOS text size adjustment */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    position: relative;
+    overflow-x: clip;
+    /* Improve rendering performance */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Performance optimization: use will-change sparingly */
+  * {
+    /* Remove will-change from all elements by default */
+    will-change: auto;
+  }
+  
+  /* Pseudo-element to force background behind safe areas on iOS */
+  html::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #020617 100%);
+    z-index: -100;
+    pointer-events: none;
+    /* Use transform for GPU acceleration */
+    transform: translateZ(0);
+  }
+
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #020617 100%);
+    z-index: -95;
+    opacity: 0;
+    /* Use faster transitions */
+    transition: opacity 150ms ease-out;
+    /* GPU acceleration */
+    transform: translateZ(0);
+  }
+
+  body::before {
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: 0;
+    height: 0;
+  }
+
+  body::after {
+    top: auto;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    width: 0;
+    height: 0;
+  }
+
+  @media (orientation: portrait) {
+    body::before {
+      width: 100vw;
+      height: max(var(--safe-area-inset-top), 0px);
+      opacity: 1;
+      right: 0;
+    }
+
+    body::after {
+      width: 100vw;
+      height: max(var(--safe-area-inset-bottom), 0px);
+      opacity: 1;
+      left: 0;
+    }
+  }
+
+  @media (orientation: landscape) {
+    body::before {
+      width: max(var(--safe-area-inset-left), 0px);
+      height: 100vh;
+      height: 100dvh;
+      opacity: 1;
+      right: auto;
+    }
+
+    body::after {
+      width: max(var(--safe-area-inset-right), 0px);
+      height: 100vh;
+      height: 100dvh;
+      opacity: 1;
+      top: 0;
+    }
+  }
+  
+  /* Prevent iOS from scaling up icons and SVGs */
+  svg, img {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+@layer utilities {
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  /* 1v1 spectator: brief scale + brightness pulse fired when the opponent
+     presses a control button, so the viewer can see what the opponent did
+     without the button itself being clickable on their side. */
+  .np-button-pulse {
+    animation: npButtonPulse 0.35s ease-out;
+  }
+}
+
+@keyframes npButtonPulse {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  30% {
+    transform: scale(1.06);
+    filter: brightness(1.7);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Emote bubble — three anchor variants depending on which side of the
+   parent layout the avatar sits on. 'left' (avatar on the left) leans the
+   bubble up-and-right, 'right' leans up-and-left, 'center' stays directly
+   above. The 3s default is always overridden inline per emote via loopMs. */
+@keyframes emoteFloatCenter {
+  0%   { transform: translate(-50%, 12px) scale(0.7); opacity: 0; }
+  15%  { transform: translate(-50%, 0) scale(1.15);   opacity: 1; }
+  25%  { transform: translate(-50%, 0) scale(1);      opacity: 1; }
+  85%  { transform: translate(-50%, -2px) scale(1);   opacity: 1; }
+  100% { transform: translate(-50%, -10px) scale(0.95); opacity: 0; }
+}
+@keyframes emoteFloatLeft {
+  0%   { transform: translate(0, 12px) scale(0.7); opacity: 0; }
+  15%  { transform: translate(0, 0) scale(1.15);   opacity: 1; }
+  25%  { transform: translate(0, 0) scale(1);      opacity: 1; }
+  85%  { transform: translate(0, -2px) scale(1);   opacity: 1; }
+  100% { transform: translate(0, -10px) scale(0.95); opacity: 0; }
+}
+@keyframes emoteFloatRight {
+  0%   { transform: translate(0, 12px) scale(0.7); opacity: 0; }
+  15%  { transform: translate(0, 0) scale(1.15);   opacity: 1; }
+  25%  { transform: translate(0, 0) scale(1);      opacity: 1; }
+  85%  { transform: translate(0, -2px) scale(1);   opacity: 1; }
+  100% { transform: translate(0, -10px) scale(0.95); opacity: 0; }
+}
+.emote-bubble {
+  transform-origin: bottom center;
+}
+.emote-bubble--center {
+  bottom: calc(100% + 12px);
+  left: 50%;
+  animation: emoteFloatCenter 3s ease-out forwards;
+}
+.emote-bubble--left {
+  /* Avatar on the left side of the layout — bubble points up-and-right. */
+  bottom: calc(100% + 8px);
+  left: 60%;
+  transform-origin: bottom left;
+  animation: emoteFloatLeft 3s ease-out forwards;
+}
+.emote-bubble--right {
+  /* Avatar on the right side of the layout — bubble points up-and-left. */
+  bottom: calc(100% + 8px);
+  right: 60%;
+  transform-origin: bottom right;
+  animation: emoteFloatRight 3s ease-out forwards;
+}
+.emote-bubble__tail {
+  bottom: -4px;
+}
+.emote-bubble__tail--center { left: 50%; transform: translateX(-50%); }
+.emote-bubble__tail--left   { left: 8px; }
+.emote-bubble__tail--right  { right: 8px; }
+
+/* Inline emote chip (player list / outcome rows where a floating bubble
+   would overflow into a neighbouring row). Pops in once and stays put;
+   parent removes it after the emote's loopMs window. */
+@keyframes emoteInline {
+  0% { transform: scale(0.5); opacity: 0; }
+  20% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.emote-inline {
+  animation: emoteInline 0.35s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile instructions styling improvements */
+.mobile-instructions h3 {
+  font-size: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-instructions p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.mobile-instructions ul,
+.mobile-instructions ol {
+  font-size: 0.875rem;
+  padding-left: 1.25rem;
+}
+
+.mobile-instructions li {
+  margin-bottom: 0.5rem;
+}
+
+/* Slide-in animation for contextual hints */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out forwards;
+}
+
+/* Gentle "still alive" pulse for status pills (e.g. the 1v1 NEW badge).
+   Lighter than Tailwind's default animate-pulse so it doesn't compete
+   with neighbouring text. */
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+.animate-pulse-soft {
+  animation: pulseSoft 2.5s ease-in-out infinite;
+}
+
+/* Volume slider styling */
+input[type="range"].slider-track {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #1a2930;
+  outline: none;
+}
+
+input[type="range"].slider-track::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, 
+    #54FFA4 0%, 
+    #54FFA4 var(--slider-value, 50%), 
+    #1a2930 var(--slider-value, 50%), 
+    #1a2930 100%);
+}
+
+input[type="range"].slider-track::-moz-range-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #1a2930;
+}
+
+input[type="range"].slider-track::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: #54FFA4;
+}
+
+input[type="range"].slider-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #54FFA4;
+  cursor: pointer;
+  border: 3px solid #0F1B21;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+  margin-top: -5px;
+}
+
+input[type="range"].slider-track::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 12px rgba(84, 255, 164, 0.6);
+  background: #6bffb4;
+}
+
+input[type="range"].slider-track::-webkit-slider-thumb:active {
+  transform: scale(1.05);
+}
+
+input[type="range"].slider-track::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #54FFA4;
+  cursor: pointer;
+  border: 3px solid #0F1B21;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+input[type="range"].slider-track::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 12px rgba(84, 255, 164, 0.6);
+  background: #6bffb4;
+}
+
+input[type="range"].slider-track::-moz-range-thumb:active {
+  transform: scale(1.05);
+}
+
+/* Daily Challenge Success Banner Animation */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Digital Clock Digit Flip Animation */
+@keyframes digitFlip {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+/* ============================================ */
+/* CYBERPUNK ANIMATIONS & EFFECTS */
+/* ============================================ */
+
+/* Scanline effect for cyberpunk feel */
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Shimmer effect for buttons */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Glitch effects */
+@keyframes glitch-1 {
+  0%, 100% {
+    transform: translate(0);
+    opacity: 0.7;
+  }
+  33% {
+    transform: translate(-2px, 2px);
+    opacity: 0.8;
+  }
+  66% {
+    transform: translate(2px, -2px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes glitch-2 {
+  0%, 100% {
+    transform: translate(0);
+    opacity: 0.7;
+  }
+  33% {
+    transform: translate(2px, -2px);
+    opacity: 0.6;
+  }
+  66% {
+    transform: translate(-2px, 2px);
+    opacity: 0.8;
+  }
+}
+
+/* Pulse glow effect */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(84, 255, 164, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(84, 255, 164, 0.6);
+  }
+}
+
+/* Pulse glow for text */
+@keyframes pulse-glow-text {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(84, 255, 164, 0.3),
+                 0 0 20px rgba(84, 255, 164, 0.2);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(84, 255, 164, 0.6),
+                 0 0 30px rgba(84, 255, 164, 0.4);
+  }
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Smooth spin animation for loading indicator */
+@keyframes spin-smooth {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-smooth {
+  animation: spin-smooth 1s linear infinite;
+}
+
+/* Skeleton shimmer animation */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Matrix rain animation */
+@keyframes matrixRain {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+/* Screen flicker for glitch effect */
+@keyframes screen-flicker {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.03;
+  }
+}
+
+/* Pulse slow for ambient elements */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+/* Different glitch speeds */
+@keyframes glitch-slow {
+  0%, 90%, 100% {
+    transform: translate(0);
+    opacity: 0.5;
+  }
+  93% {
+    transform: translate(-2px, 2px);
+    opacity: 0.7;
+  }
+  96% {
+    transform: translate(2px, -2px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes glitch-medium {
+  0%, 80%, 100% {
+    transform: translate(0);
+    opacity: 0.5;
+  }
+  85% {
+    transform: translate(-2px, 2px);
+    opacity: 0.8;
+  }
+  90% {
+    transform: translate(2px, -2px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes glitch-fast {
+  0%, 70%, 100% {
+    transform: translate(0);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translate(-3px, 3px);
+    opacity: 0.9;
+  }
+  80% {
+    transform: translate(3px, -3px);
+    opacity: 0.7;
+  }
+}
+
+/* Ambient site-wide animations */
+@keyframes ambient-flicker {
+  0%, 95%, 100% {
+    opacity: 1;
+  }
+  96%, 97% {
+    opacity: 0.8;
+  }
+  98% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes border-pulse {
+  0%, 100% {
+    border-color: rgba(84, 255, 164, 0.2);
+  }
+  50% {
+    border-color: rgba(84, 255, 164, 0.5);
+  }
+}
+
+/* Glitch bar animation for ambient effects */
+@keyframes glitchBar {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  92% {
+    opacity: 1;
+    transform: scaleX(1) translateX(-10px);
+  }
+  94% {
+    opacity: 0.5;
+    transform: scaleX(0.8) translateX(5px);
+  }
+  96% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+/* Corner glitch animation */
+@keyframes cornerGlitch {
+  0%, 95%, 100% {
+    opacity: 0;
+  }
+  96% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  97% {
+    opacity: 0.7;
+    transform: translate(2px, 2px);
+  }
+  98% {
+    opacity: 0.4;
+    transform: translate(-1px, -1px);
+  }
+}
+
+/* Vertical scan animation */
+@keyframes verticalScan {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* Utility animation classes */
+.animate-scan {
+  animation: scan 3s linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s linear infinite;
+}
+
+.animate-gradient-flow {
+  animation: gradientFlow 4s ease-in-out infinite;
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-glitch-1 {
+  animation: glitch-1 0.3s infinite;
+}
+
+.animate-glitch-2 {
+  animation: glitch-2 0.3s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-pulse-glow-text {
+  animation: pulse-glow-text 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+.animate-screen-flicker {
+  animation: screen-flicker 8s infinite;
+}
+
+.animate-glitch-slow {
+  animation: glitch-slow 10s infinite;
+}
+
+.animate-glitch-medium {
+  animation: glitch-medium 5s infinite;
+}
+
+.animate-glitch-fast {
+  animation: glitch-fast 3s infinite;
+}
+
+.animate-ambient-flicker {
+  animation: ambient-flicker 15s infinite;
+}
+
+.animate-border-pulse {
+  animation: border-pulse 3s ease-in-out infinite;
+}
+
+/* ============================================ */
+/* CYBERPUNK UTILITY CLASSES */
+/* ============================================ */
+
+/* Glow effects */
+.glow-green {
+  box-shadow: 0 0 20px rgba(84, 255, 164, 0.3);
+}
+
+.glow-green-strong {
+  box-shadow: 0 0 30px rgba(84, 255, 164, 0.6);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+.glow-purple {
+  box-shadow: 0 0 20px rgba(185, 104, 199, 0.3);
+}
+
+.glow-pink {
+  box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+}
+
+/* Neon text effects */
+.neon-text-green {
+  color: #54FFA4;
+  text-shadow: 0 0 10px rgba(84, 255, 164, 0.5),
+               0 0 20px rgba(84, 255, 164, 0.3),
+               0 0 30px rgba(84, 255, 164, 0.2);
+}
+
+.neon-text-cyan {
+  color: #00FFFF;
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5),
+               0 0 20px rgba(0, 255, 255, 0.3),
+               0 0 30px rgba(0, 255, 255, 0.2);
+}
+
+.neon-text-purple {
+  color: #B968C7;
+  text-shadow: 0 0 10px rgba(185, 104, 199, 0.5),
+               0 0 20px rgba(185, 104, 199, 0.3),
+               0 0 30px rgba(185, 104, 199, 0.2);
+}
+
+/* Scanline effect container */
+.scanlines {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanlines::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 50%,
+    rgba(84, 255, 164, 0.05) 50%
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+  animation: scan 8s linear infinite;
+  z-index: 1;
+}
+
+/* Cyber grid background */
+.cyber-grid {
+  background-image: 
+    linear-gradient(rgba(84, 255, 164, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(84, 255, 164, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Cyber container */
+.cyber-container {
+  position: relative;
+  background: linear-gradient(135deg, rgba(15, 27, 33, 0.8) 0%, rgba(26, 41, 48, 0.8) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(84, 255, 164, 0.2);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* Cyber panel */
+.cyber-panel {
+  position: relative;
+  padding: 1.5rem;
+  background: rgba(15, 27, 33, 0.6);
+  border: 1px solid rgba(84, 255, 164, 0.15);
+  border-radius: 0.5rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Corner brackets */
+.corner-brackets {
+  position: relative;
+}
+
+.corner-brackets::before,
+.corner-brackets::after {
+  content: '';
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #54FFA4;
+  opacity: 0.6;
+}
+
+.corner-brackets::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner-brackets::after {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+/* ============================================ */
+/* BUTTON SHAPES */
+/* ============================================ */
+
+/* Angled/clipped corners */
+.clip-angled {
+  clip-path: polygon(
+    0.5rem 0,
+    100% 0,
+    100% calc(100% - 0.5rem),
+    calc(100% - 0.5rem) 100%,
+    0 100%,
+    0 0.5rem
+  );
+}
+
+/* Hexagonal shape */
+.clip-hexagonal {
+  clip-path: polygon(
+    0.75rem 0,
+    calc(100% - 0.75rem) 0,
+    100% 50%,
+    calc(100% - 0.75rem) 100%,
+    0.75rem 100%,
+    0 50%
+  );
+}
+
+/* ============================================ */
+/* RESPONSIVE & PERFORMANCE OPTIMIZATIONS */
+/* ============================================ */
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile optimizations - reduce intensive animations */
+@media (max-width: 768px) {
+  /* Reduce animation complexity on mobile */
+  .animate-scan,
+  .animate-shimmer,
+  .animate-glitch-1,
+  .animate-glitch-2 {
+    animation-duration: 1.5s !important;
+  }
+  
+  /* Simplify background effects on mobile */
+  .cyber-grid {
+    background-size: 100px 100px;
+    opacity: 0.5;
+  }
+  
+  /* Reduce glow intensity on mobile for performance */
+  .glow-green,
+  .glow-cyan,
+  .glow-purple,
+  .glow-pink {
+    box-shadow: none;
+  }
+  
+  /* Lighter scanlines on mobile */
+  .scanlines::before {
+    opacity: 0.3;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .cyber-grid {
+    background-size: 75px 75px;
+  }
+}
+
+/* High-performance devices - enable all effects */
+@media (min-width: 1025px) {
+  /* Full effects on desktop */
+}
+
+/* Performance optimizations */
+/* Only apply will-change on hover, not permanently */
+@media (hover: hover) {
+  .group:hover .group-hover\:scale-105,
+  .hover\:scale-105:hover {
+    will-change: transform;
+  }
+
+  .hover\:brightness-110:hover,
+  .group:hover .group-hover\:brightness-110 {
+    will-change: filter;
+  }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Optimize font rendering */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Contain layout shifts */
+img,
+picture,
+video,
+canvas {
+  height: auto;
+  max-width: 100%;
+}
+
+/* Reserve space for dynamic content to prevent CLS */
+.nav-button-placeholder {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Font loading optimization */
+.font-loading-fallback {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Aspect ratio containers for images to prevent CLS */
+.aspect-video-container {
+  aspect-ratio: 16 / 9;
+  contain: layout;
+}
+
+/* Optimize will-change usage - only apply when needed */
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Content visibility for below-fold content */
+.content-visibility-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+@keyframes np-timer-deplete {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
