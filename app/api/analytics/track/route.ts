@@ -19,6 +19,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ success: true });
+    }
+
     const client = await clientPromise;
     const db = client.db('nopixel');
 

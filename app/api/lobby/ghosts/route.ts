@@ -33,6 +33,11 @@ export async function GET(req: NextRequest) {
     if (!game || !ALLOWED_GAMES.includes(game)) {
       return NextResponse.json({ error: 'Invalid game' }, { status: 400 });
     }
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ ghosts: [] });
+    }
+
     const sortParam = req.nextUrl.searchParams.get('sort');
     const sort = sortParam === 'new' ? 'new' : 'fast';
     // Note: Number(null) === 0, so guard on the raw param being present —
@@ -64,6 +69,10 @@ export async function POST(req: NextRequest) {
     const rl = checkRateLimit(`recordGhost:${ip}`, { maxRequests: 20, windowSeconds: 60 });
     if (!rl.success) {
       return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ ok: true, ghostId: 'offline' });
     }
 
     const body = await req.json().catch(() => null) as

@@ -18,6 +18,11 @@ export async function GET() {
     }
 
     const userId = session.user.id;
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ history: [] });
+    }
+
     const client = await clientPromise;
     const db = client.db('nopixel');
 

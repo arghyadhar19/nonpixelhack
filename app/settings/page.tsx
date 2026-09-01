@@ -517,7 +517,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="flex justify-between items-center p-3 bg-[#0F1B21]/40 rounded-lg">
                           <span className="text-gray-400 text-sm">Account Type</span>
-                          <span className="text-white font-semibold">Discord</span>
+                          <span className="text-white font-semibold">{user.isGuest ? 'Guest' : 'Player'}</span>
                         </div>
                       </div>
                     </div>

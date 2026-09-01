@@ -11,6 +11,10 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({});
+    }
+
     const client = await clientPromise;
     const db = client.db('nopixel');
 

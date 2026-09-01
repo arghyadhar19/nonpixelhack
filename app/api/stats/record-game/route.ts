@@ -63,6 +63,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: settingsCheck.error }, { status: 400 });
     }
 
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({
+        success: true,
+        xpEarned: 0,
+        streakBonus: 0,
+        dailyChallengeBonus: 0,
+        levelUp: false,
+        newLevel: 1,
+        newTotalXP: 0,
+        newStreak: 0,
+      });
+    }
+
     const client = await clientPromise;
     const db = client.db('nopixel');
 

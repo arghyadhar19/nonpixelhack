@@ -69,7 +69,7 @@ export default function DailyChallengePage() {
 
             <h3 className="text-xl font-semibold text-white mt-6 mb-2">Getting Started</h3>
             <p>
-              Log in with your Discord account to track your daily challenge progress and maintain your streak.
+              Complete the daily challenge to earn XP and maintain your daily streak.
               You can attempt the challenge as many times as needed - only successful completions count toward
               your streak and XP earnings.
             </p>

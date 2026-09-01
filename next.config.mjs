@@ -28,6 +28,7 @@ const nextConfig = {
       },
     ],
     formats: ['image/avif', 'image/webp'],
+    qualities: [45, 75],
     minimumCacheTTL: 31536000, // 1 year cache for images
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
@@ -105,7 +106,6 @@ export default withSentryConfig(nextConfig, {
   project: 'javascript-nextjs',
   silent: true,
   widenClientFileUpload: true,
-  disableLogger: true,
   // Only generate + upload source maps when an auth token is present; otherwise
   // skip them entirely so no source maps are ever served to users.
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },

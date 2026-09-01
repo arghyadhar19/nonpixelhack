@@ -15,6 +15,14 @@ export async function GET() {
   try {
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
     
+    if (!process.env.MONGODB_URI) {
+      const challenge = generateDailyChallenge(today);
+      return NextResponse.json({
+        challenge,
+        userProgress: null,
+      });
+    }
+
     const client = await clientPromise;
     const db = client.db('nopixel');
     

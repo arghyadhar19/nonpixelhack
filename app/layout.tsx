@@ -8,7 +8,6 @@ import Script from 'next/script';
 import { Orbitron, Rajdhani, Caveat } from 'next/font/google';
 import NavigationMenu from './components/NavigationMenu';
 import LoginButton from './components/LoginButton';
-import ContextualHint from './components/ContextualHint';
 import GlobalLoading from './components/GlobalLoading';
 import ConsentBridge from './components/ConsentBridge';
 import ChunkReloader from './components/ChunkReloader';
@@ -281,7 +280,6 @@ export default function RootLayout({
                 <GlobalLoading />
                 <NavigationMenu />
                 <LoginButton />
-                <ContextualHint />
                 <div className="flex min-h-[100dvh] flex-col">
                   <div className="flex-1">{children}</div>
                   <Footer />

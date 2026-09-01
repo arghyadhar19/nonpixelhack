@@ -14,6 +14,11 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     let session = await getSession();
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ user: session?.user || null }, { status: 200 });
+    }
+
     let guestDeviceId = request.headers.get('x-guest-device-id');
 
     // Reject malicious / oversized device IDs. UUIDs are 36 chars; cap at 64 for headroom.

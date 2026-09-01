@@ -145,20 +145,14 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#0F1B21] via-[#1a2930] to-[#0F1B21] flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-[#1a2930]/80 border border-[#54FFA4]/30 rounded-2xl p-8 text-center shadow-2xl opacity-0 animate-fade-in" style={{ animationDelay: '100ms', animationFillMode: 'forwards' }}>
-          <h1 className="text-2xl font-bold text-white mb-3">Login required</h1>
+          <h1 className="text-2xl font-bold text-white mb-3">Profile</h1>
           <p className="text-gray-300 mb-6">
-            You need to be logged in to view your profile. Sign in with Discord to continue.
+            Start playing minigames to track your statistics and level progress.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={() => login('/profile')}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#54FFA4] text-[#0F1B21] font-semibold hover:bg-[#45e094] transition-colors w-full sm:w-auto"
-            >
-              Login with Discord
-            </button>
+          <div className="flex items-center justify-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-[#54FFA4]/40 text-gray-200 hover:bg-[#0F1B21]/70 transition-colors w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#54FFA4] text-[#0F1B21] font-semibold hover:bg-[#45e094] transition-colors"
             >
               Back to home
             </Link>

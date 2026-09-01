@@ -24,6 +24,9 @@ const ALLOWED_EVENTS: LobbyStatEvent[] = [
  */
 export async function GET() {
   try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ stats: null });
+    }
     const stats = await getLobbyStats();
     return NextResponse.json({ stats: stats ?? null }, { headers: edgeCache(30) });
   } catch (error) {
@@ -52,6 +55,10 @@ export async function POST(req: NextRequest) {
       | null;
     if (!body || !body.event || !ALLOWED_EVENTS.includes(body.event)) {
       return NextResponse.json({ error: 'Invalid event' }, { status: 400 });
+    }
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ ok: true });
     }
 
     const game = body.game && ALLOWED_GAMES.includes(body.game) ? body.game : undefined;

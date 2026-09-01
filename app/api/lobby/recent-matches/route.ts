@@ -22,6 +22,9 @@ const MAX_DURATION_MS = 10 * 60 * 1000; // sanity clamp — matches cap at 3min
  */
 export async function GET() {
   try {
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ matches: [] });
+    }
     const matches = await listRecentMatches();
     return NextResponse.json({ matches }, { headers: edgeCache(20) });
   } catch (error) {
@@ -45,6 +48,10 @@ export async function POST(req: NextRequest) {
     const rl = checkRateLimit(`recordMatch:${ip}`, { maxRequests: 20, windowSeconds: 60 });
     if (!rl.success) {
       return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json({ ok: true, id: 'offline' });
     }
 
     const body = await req.json().catch(() => null) as
